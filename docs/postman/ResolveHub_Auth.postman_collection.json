@@ -1,0 +1,412 @@
+{
+  "info": {
+    "name": "ResolveHub | Authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run all 10 requests in the Desktop Collection Runner, in order, once. Targets the local API on port 5000. A successful run creates one ordinary test user in the database connected to that API. The email starts with rh-test- and ends in @example.com. Run-local values hold the password and token. No environment needed. Do not publish request or response logs. Five registration requests consume a full 15-minute window. Use only on your development server."
+  },
+  "item": [
+    {
+      "name": "01  Register a user",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"ResolveHub Demo\",\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"{{rhPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = pm.variables.replaceIn('{{$guid}}')",
+              "pm.variables.set('rhEmail', 'rh-test-' + id + '@example.com')",
+              "pm.variables.set('rhPassword', pm.variables.replaceIn('{{$guid}}') + 'Aa1!')",
+              "pm.variables.set('rhToken', '')",
+              "pm.variables.set('rhId', '')"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 | Register a user', function () {",
+              "  if (pm.response.code !== 201) throw new Error('Expected 201, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.user.id || data.user.role !== 'user' || data.user.email !== pm.variables.get('rhEmail')) throw new Error('Unexpected account')",
+              "  pm.variables.set('rhId', data.user.id)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02  Reject a duplicate email",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"ResolveHub Demo\",\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"{{rhPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 | Reject a duplicate email', function () {",
+              "  if (pm.response.code !== 409) throw new Error('Expected 409, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.message || data.token) throw new Error('Expected an error without a token')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03  Reject an invalid email",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"ResolveHub Demo\",\n  \"email\": \"invalid\",\n  \"password\": \"{{rhPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Reject an invalid email', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.errors.some(e => e.field === 'email') || data.token) throw new Error('Expected a validation error for email')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04  Reject a short password",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"ResolveHub Demo\",\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"short\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Reject a short password', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.errors.some(e => e.field === 'password') || data.token) throw new Error('Expected a validation error for password')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05  Reject a role supplied by the client",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"ResolveHub Demo\",\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"{{rhPassword}}\",\n  \"role\": \"admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Reject a role supplied by the client', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.errors.some(e => e.field === 'body') || data.token) throw new Error('Expected a validation error for body')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06  Reject a wrong password",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"Incorrect-{{rhPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 | Reject a wrong password', function () {",
+              "  if (pm.response.code !== 401) throw new Error('Expected 401, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.message || data.token) throw new Error('Expected an error without a token')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07  Log in successfully",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{rhEmail}}\",\n  \"password\": \"{{rhPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Log in successfully', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.token || data.user.id !== pm.variables.get('rhId')) throw new Error('Missing token or unexpected account')",
+              "  pm.variables.set('rhToken', data.token)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08  Read the registered profile",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/auth/me",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rhToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Read the registered profile', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (data.user.id !== pm.variables.get('rhId') || data.user.role !== 'user' || data.user.email !== pm.variables.get('rhEmail')) throw new Error('Unexpected profile')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09  Reject an invalid token",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/auth/me",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer invalid-token"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 | Reject an invalid token', function () {",
+              "  if (pm.response.code !== 401) throw new Error('Expected 401, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.message || data.token) throw new Error('Expected an error without a token')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10  Require authentication",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5000/api/auth/me",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 | Require authentication', function () {",
+              "  if (pm.response.code !== 401) throw new Error('Expected 401, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (data.user && ('passwordHash' in data.user || 'password' in data.user)) throw new Error('Private user field exposed')",
+              "  if (!data.message || data.token) throw new Error('Expected an error without a token')",
+              "})"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -38,3 +38,60 @@ application instance.
 - Database CRUD operations have not yet been tested.
 - Authentication and authorization are pending.
 - Persistent automated regression tests are pending.
+
+
+## 2. Authentication and Authorization Testing
+
+### Automated Middleware Testing
+
+Testing Framework: Vitest and Supertest
+
+| Test Case | Expected | Result |
+|-----------|----------|--------|
+| Missing JWT | 401 | Pass |
+| Expired JWT | 401 | Pass |
+| Disabled account | 401 | Pass |
+| Valid profile access | 200 | Pass |
+| Unauthorized admin access | 403 | Pass |
+| Authorized admin access | 200 | Pass |
+
+### Postman API Integration Testing
+
+| Test Case | HTTP Status | Result |
+|-----------|-------------|--------|
+| User registration | 201 | Pass |
+| Duplicate registration | 409 | Pass |
+| Invalid email | 400 | Pass |
+| Short password | 400 | Pass |
+| Unauthorized role assignment | 400 | Pass |
+| Incorrect password | 401 | Pass |
+| Successful login | 200 | Pass |
+| Authenticated profile | 200 | Pass |
+| Invalid JWT | 401 | Pass |
+| Missing authentication | 401 | Pass |
+
+### Test Summary
+
+- Middleware tests: 6/6 passed
+- Postman integration tests: 10/10 passed
+- Overall success rate: 100%
+- Postman execution time: 4.289 seconds
+
+### Bug Identified and Resolved
+
+The initial MongoDB connection string did not explicitly
+specify the application database. This caused the
+application to select the default test database instead
+of the authorized resolvehub database.
+
+The connection string was corrected to explicitly
+reference the resolvehub database.
+
+After correcting the configuration, all ten Postman
+integration tests passed successfully.
+
+### Testing Evidence
+
+![Middleware Tests](screenshots/auth-middleware-tests.png)
+
+![Postman Results](screenshots/postman-auth-results.png)

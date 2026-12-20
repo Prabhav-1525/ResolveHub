@@ -23,3 +23,7 @@ coverage/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Postman local workspace
+/postman/
+/.postman/
