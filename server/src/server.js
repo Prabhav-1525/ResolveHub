@@ -16,6 +16,10 @@ function validateEnvironment() {
     throw new Error('Missing CLIENT_URL')
   }
 
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Missing JWT_SECRET')
+  }
+
   const port = Number(process.env.PORT || 5000)
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
