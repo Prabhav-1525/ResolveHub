@@ -81,76 +81,42 @@ frontend integration and testing.
 
 ---
 
-## Activity 2 – Backend Development and MongoDB Integration
+## Activity 2 - Express startup and MongoDB connectivity
 
-### Objective
+Code0 drafted the database connection, Express app and server entry point.
+I reviewed how those files work together, corrected the environment file
+path and imports with additional AI assistance, and finished the health
+endpoint. I ran the server and checked that the startup log reported a
+successful connection and that GET `/api/health` returned `database: connected`.
 
-To establish a maintainable Express.js backend, integrate
-MongoDB Atlas and implement centralized error handling
-with an API health monitoring endpoint.
+The connection check alone could not confirm which database the application
+used. During the authentication tests, adding the explicit `resolvehub`
+database name to the connection string fixed the failed writes. The
+[authentication run](screenshots/postman-auth-results.png) then passed.
 
-### How I Used Code0
+[Code0 backend task](screenshots/code0-02-backend.png) |
+[Server startup](screenshots/backend-startup.png) |
+[Health check](screenshots/api-health.png)
 
-I used Code0 to generate the initial backend architecture
-and implement database connectivity, Express middleware,
-server initialization and error handling.
+## Activity 3 - Express error handling
 
-I provided specific requirements for modular architecture,
-environment configuration and secure error responses.
+This was a separate task in the same Code0 backend plan as Activity 2.
+Code0 drafted `server/src/middleware/errorMiddleware.js`. Its 404 handler
+sent a response and then forwarded another error. Its malformed JSON check
+also used `express.jsonSyntaxError`, which is not an Express error class.
 
-### Code0 Contribution
+With additional AI assistance I changed the 404 handler to return immediately
+and mapped the parser's `entity.parse.failed` and `entity.too.large` error
+types to HTTP 400 and 413. Unexpected failures return a generic 500 response.
 
-Code0 generated the initial implementation of:
+I checked an unknown URL in the browser and verified that invalid registration
+data returned HTTP 400. The [error response tests](../server/tests/errorMiddleware.test.js)
+exercise the actual app with an unknown route, malformed JSON and an oversized
+request. These regression tests were added separately from the Code0 draft.
 
-- Database connection configuration
-- Express application setup
-- Server initialization
-- Centralized error handling middleware
+[Unknown route response](screenshots/api-error-handling.png) |
+[Final middleware](../server/src/middleware/errorMiddleware.js)
 
-### Challenges Encountered
-
-During development, Code0 encountered repository indexing
-issues and an OpenRouter daily usage limit.
-
-The initial generated implementation also contained
-incorrect middleware imports, an invalid JSON error check
-and an incorrect environment file path.
-
-### Debugging and Corrections
-
-With additional AI-assisted review, I corrected the
-following issues:
-
-- Replaced incorrect default imports with named imports.
-- Corrected environment variable initialization.
-- Fixed duplicate response handling in the 404 middleware.
-- Implemented Express request parsing error handling.
-- Completed the health monitoring endpoint.
-- Improved database connection error reporting.
-
-### Independent Verification
-
-I started the backend using npm run dev and confirmed
-successful MongoDB connectivity.
-
-I manually checked the health endpoint and an invalid
-API route through the browser.
-
-Additional AI-assisted HTTP tests verified malformed
-JSON handling and request payload limits.
-
-### Final Outcome
-
-The Express backend successfully connects to MongoDB
-Atlas and provides a functional health monitoring API
-with centralized error handling.
-
-### Evidence
-
-![Code0 Backend](screenshots/code0-02-backend.png)
-
-![Backend Startup](screenshots/backend-startup.png)
-
-![Health API](screenshots/api-health.png)
-
-![Error Handling](screenshots/api-error-handling.png)
+Code0 reached the OpenRouter free request limit during backend work.
+The three activities above describe work from the planning and backend
+sessions. I also used ChatGPT/Codex for implementation, debugging and testing.
