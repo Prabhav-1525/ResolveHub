@@ -61,6 +61,26 @@ Example resolution request for `PATCH /tickets/:id/status`
 }
 ```
 
+## Comments and activity
+
+The following routes use the ticket's MongoDB ID. The owner, assigned agent and admins can read the thread.
+A missing, deleted or inaccessible ticket returns 404. Reassignment transfers staff access to the new agent.
+
+| Method and path | Use |
+| --- | --- |
+| POST `/tickets/:id/comments` | Add a public comment or an internal note. Returns 201 and `comment`. |
+| GET `/tickets/:id/comments` | Read `comments`, including author ID, name and role. |
+| GET `/tickets/:id/activity` | Read `activity`, including actor ID, name, role and change details. |
+
+Send `{"body":"The printer works again."}` for a public reply. Bodies must contain 1 to 3,000
+characters after trimming. Only assigned agents and admins can send `"isInternal":true`.
+An internal note is hidden from the user's thread, timeline and pagination counts. Its text stays
+in the comment document. The activity entry records the action only.
+
+Both GET routes return a `pagination` object with page, limit, total and pages. Results are oldest first.
+Use `?page=1&limit=10` to page through them. The maximum limit is 100.
+Closed tickets retain their history but reject new comments with 409.
+
 ## Errors and storage
 
 Errors include `success: false` and a `message`. Validation failures may include an `errors` array.
