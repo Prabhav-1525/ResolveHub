@@ -1,0 +1,1626 @@
+{
+  "info": {
+    "name": "ResolveHub | Ticket lifecycle",
+    "description": "Run the complete collection in order with no environment. Start node scripts/postmanServer.js from server first. Only the disposable loopback service on port 5051 is used. The sample logins have no access to Atlas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Check database connectivity",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "http://127.0.0.1:5051/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Check database connectivity', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.database === 'connected')) throw new Error('Unexpected response for 01 Check database connectivity')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Sign in as owner",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@resolvehub.test\",\n  \"password\": \"DisposableFixture48!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Sign in as owner', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.user.email === 'owner@resolvehub.test' && data.user.role === 'user' && data.user.id && !('passwordHash' in data.user) && typeof data.token === 'string' && data.token.length > 0)) throw new Error('Unexpected response for 02 Sign in as owner')",
+              "  pm.variables.set('rh_owner', data.token)",
+              "  pm.variables.set('rh_ownerId', data.user.id)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Sign in as other",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"other@resolvehub.test\",\n  \"password\": \"DisposableFixture48!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Sign in as other', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.user.email === 'other@resolvehub.test' && data.user.role === 'user' && data.user.id && !('passwordHash' in data.user) && typeof data.token === 'string' && data.token.length > 0)) throw new Error('Unexpected response for 03 Sign in as other')",
+              "  pm.variables.set('rh_other', data.token)",
+              "  pm.variables.set('rh_otherId', data.user.id)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Sign in as admin",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@resolvehub.test\",\n  \"password\": \"DisposableFixture48!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Sign in as admin', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.user.email === 'admin@resolvehub.test' && data.user.role === 'admin' && data.user.id && !('passwordHash' in data.user) && typeof data.token === 'string' && data.token.length > 0)) throw new Error('Unexpected response for 04 Sign in as admin')",
+              "  pm.variables.set('rh_admin', data.token)",
+              "  pm.variables.set('rh_adminId', data.user.id)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Sign in as agent",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"agent@resolvehub.test\",\n  \"password\": \"DisposableFixture48!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Sign in as agent', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.user.email === 'agent@resolvehub.test' && data.user.role === 'agent' && data.user.id && !('passwordHash' in data.user) && typeof data.token === 'string' && data.token.length > 0)) throw new Error('Unexpected response for 05 Sign in as agent')",
+              "  pm.variables.set('rh_agent', data.token)",
+              "  pm.variables.set('rh_agentId', data.user.id)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Require authentication for tickets",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "http://127.0.0.1:5051/api/tickets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 | Require authentication for tickets', function () {",
+              "  if (pm.response.code !== 401) throw new Error('Expected 401, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 List available agents as admin",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/users/agents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | List available agents as admin', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.agents.length === 1 && data.agents[0]._id === pm.variables.get('rh_agentId'))) throw new Error('Unexpected response for 07 List available agents as admin')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Deny the agent directory to users",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/users/agents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 | Deny the agent directory to users', function () {",
+              "  if (pm.response.code !== 403) throw new Error('Expected 403, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Reject an empty ticket title",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \" \",\n  \"description\": \"Video meetings disconnect in room 204.\",\n  \"category\": \"network\",\n  \"priority\": \"high\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Reject an empty ticket title', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "  if (!(data.errors.some(e => e.field === 'title'))) throw new Error('Unexpected response for 09 Reject an empty ticket title')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Create a network ticket",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Wi-Fi drops during calls\",\n  \"description\": \"Video meetings disconnect in room 204.\",\n  \"category\": \"network\",\n  \"priority\": \"high\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 | Create a network ticket', function () {",
+              "  if (pm.response.code !== 201) throw new Error('Expected 201, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.createdBy === pm.variables.get('rh_ownerId') && data.ticket.status === 'open' && data.ticket._id && /^RH-[0-9]+$/.test(data.ticket.ticketNumber))) throw new Error('Unexpected response for 10 Create a network ticket')",
+              "  pm.variables.set('rh_id', data.ticket._id)",
+              "  pm.variables.set('rh_number', data.ticket.ticketNumber)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Edit the open ticket",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Room 204 Wi-Fi drops during calls\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Edit the open ticket', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.title === 'Room 204 Wi-Fi drops during calls')) throw new Error('Unexpected response for 11 Edit the open ticket')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Hide the ticket from another customer",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_other}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 | Hide the ticket from another customer', function () {",
+              "  if (pm.response.code !== 404) throw new Error('Expected 404, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Hide the ticket from an unassigned agent",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 | Hide the ticket from an unassigned agent', function () {",
+              "  if (pm.response.code !== 404) throw new Error('Expected 404, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Prevent customers from assigning tickets",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignedTo\": \"{{rh_agentId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 | Prevent customers from assigning tickets', function () {",
+              "  if (pm.response.code !== 403) throw new Error('Expected 403, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Assign the ticket to the agent",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignedTo\": \"{{rh_agentId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Assign the ticket to the agent', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.assignedTo === pm.variables.get('rh_agentId') && data.ticket.status === 'open')) throw new Error('Unexpected response for 15 Assign the ticket to the agent')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Raise priority to critical",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/priority",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"critical\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Raise priority to critical', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.priority === 'critical')) throw new Error('Unexpected response for 16 Raise priority to critical')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Find the assignment by number and priority",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets?search={{rh_number}}&priority=critical&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Find the assignment by number and priority', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.pagination.total === 1 && data.tickets[0]._id === pm.variables.get('rh_id'))) throw new Error('Unexpected response for 17 Find the assignment by number and priority')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Check critical count and seven-day trend",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Check critical count and seven-day trend', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.stats.activeCritical === 1 && data.stats.byStatus.open === 1 && data.stats.createdLast7Days.length === 7 && data.stats.createdLast7Days.reduce((n, day) => n + day.count, 0) === 1)) throw new Error('Unexpected response for 18 Check critical count and seven-day trend')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Keep the other customer dashboard empty",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_other}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Keep the other customer dashboard empty', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.stats.total === 0 && data.stats.activeCritical === 0)) throw new Error('Unexpected response for 19 Keep the other customer dashboard empty')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Block resolution before work starts",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNotes\": \"Replaced the access point.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 | Block resolution before work starts', function () {",
+              "  if (pm.response.code !== 409) throw new Error('Expected 409, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Start work on the assignment",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Start work on the assignment', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.status === 'in_progress')) throw new Error('Unexpected response for 21 Start work on the assignment')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Add an internal agent note",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Check switch port 204.\",\n  \"isInternal\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 | Add an internal agent note', function () {",
+              "  if (pm.response.code !== 201) throw new Error('Expected 201, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.comment.isInternal === true && data.comment.author._id === pm.variables.get('rh_agentId'))) throw new Error('Unexpected response for 22 Add an internal agent note')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reject internal notes from customers",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Check switch port 204.\",\n  \"isInternal\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Reject internal notes from customers', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "  if (!(data.errors.some(e => e.field === 'isInternal'))) throw new Error('Unexpected response for 23 Reject internal notes from customers')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Post a public customer reply",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"The issue started this morning.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 | Post a public customer reply', function () {",
+              "  if (pm.response.code !== 201) throw new Error('Expected 201, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.comment.isInternal === false && data.comment.body === 'The issue started this morning.')) throw new Error('Unexpected response for 24 Post a public customer reply')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Show the customer only the public reply",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Show the customer only the public reply', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.pagination.total === 1 && data.comments.length === 1 && data.comments[0].body === 'The issue started this morning.' && !data.comments[0].isInternal)) throw new Error('Unexpected response for 25 Show the customer only the public reply')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Show both messages to the assigned agent",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Show both messages to the assigned agent', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.pagination.total === 2 && data.comments.length === 2 && data.comments.some(c => c.isInternal && c.body === 'Check switch port 204.'))) throw new Error('Unexpected response for 26 Show both messages to the assigned agent')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Hide the internal event from customer history",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/activity"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Hide the internal event from customer history', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.pagination.total === 6 && data.activity.some(e => e.action === 'commented') && !data.activity.some(e => e.action === 'internal_note') && !JSON.stringify(data).includes('Check switch port 204.'))) throw new Error('Unexpected response for 27 Hide the internal event from customer history')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Show the internal event to admins without note text",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/activity"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Show the internal event to admins without note text', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.pagination.total === 7 && data.activity.some(e => e.action === 'internal_note') && !JSON.stringify(data).includes('Check switch port 204.'))) throw new Error('Unexpected response for 28 Show the internal event to admins without note text')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Filter internal events from the customer dashboard",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/activity?limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Filter internal events from the customer dashboard', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.activity.length === 6 && data.activity[0].ticket._id === pm.variables.get('rh_id') && data.activity.some(e => e.action === 'commented') && !data.activity.some(e => e.action === 'internal_note') && !JSON.stringify(data).includes('Check switch port 204.'))) throw new Error('Unexpected response for 29 Filter internal events from the customer dashboard')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Require resolution notes",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 | Require resolution notes', function () {",
+              "  if (pm.response.code !== 400) throw new Error('Expected 400, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "  if (!(data.errors.some(e => e.field === 'resolutionNotes'))) throw new Error('Unexpected response for 30 Require resolution notes')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Resolve the ticket with notes",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNotes\": \"Replaced the access point.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Resolve the ticket with notes', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.status === 'resolved' && data.ticket.resolvedAt && data.ticket.resolutionNotes === 'Replaced the access point.')) throw new Error('Unexpected response for 31 Resolve the ticket with notes')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Prevent the agent from accepting a resolution",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 | Prevent the agent from accepting a resolution', function () {",
+              "  if (pm.response.code !== 403) throw new Error('Expected 403, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Reopen as the ticket owner",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Reopen as the ticket owner', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.status === 'in_progress' && data.ticket.resolvedAt === null && data.ticket.assignedTo === pm.variables.get('rh_agentId'))) throw new Error('Unexpected response for 33 Reopen as the ticket owner')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Resolve again after retesting",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNotes\": \"Verified stable connectivity.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Resolve again after retesting', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.status === 'resolved' && data.ticket.resolutionNotes === 'Verified stable connectivity.')) throw new Error('Unexpected response for 34 Resolve again after retesting')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Accept resolution and close",
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Accept resolution and close', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.ticket.status === 'closed' && data.ticket.closedAt)) throw new Error('Unexpected response for 35 Accept resolution and close')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Reject comments after closure",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_agent}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"The issue started this morning.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 | Reject comments after closure', function () {",
+              "  if (pm.response.code !== 409) throw new Error('Expected 409, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Count closed tickets separately from active critical tickets",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Count closed tickets separately from active critical tickets', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.stats.byStatus.closed === 1 && data.stats.activeCritical === 0 && data.stats.total === 1)) throw new Error('Unexpected response for 37 Count closed tickets separately from active critical tickets')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Deny customer deletion",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_owner}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 | Deny customer deletion', function () {",
+              "  if (pm.response.code !== 403) throw new Error('Expected 403, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Soft-delete as admin",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Soft-delete as admin', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.message === 'Ticket deleted')) throw new Error('Unexpected response for 39 Soft-delete as admin')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 Hide the deleted ticket even from admin",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/tickets/{{rh_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 | Hide the deleted ticket even from admin', function () {",
+              "  if (pm.response.code !== 404) throw new Error('Expected 404, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== false) throw new Error('Unexpected success flag')",
+              "  if (!data.message) throw new Error('Missing error message')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Exclude deleted tickets from dashboard counts",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Exclude deleted tickets from dashboard counts', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(data.stats.total === 0 && data.stats.byStatus.closed === 0)) throw new Error('Unexpected response for 41 Exclude deleted tickets from dashboard counts')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 Exclude deleted ticket events from the dashboard",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{rh_admin}}"
+          }
+        ],
+        "url": "http://127.0.0.1:5051/api/dashboard/activity"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 | Exclude deleted ticket events from the dashboard', function () {",
+              "  if (pm.response.code !== 200) throw new Error('Expected 200, received ' + pm.response.code)",
+              "  const data = pm.response.json()",
+              "  if (data.success !== true) throw new Error('Unexpected success flag')",
+              "  if (!(Array.isArray(data.activity) && data.activity.length === 0)) throw new Error('Unexpected response for 42 Exclude deleted ticket events from the dashboard')",
+              "})"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
