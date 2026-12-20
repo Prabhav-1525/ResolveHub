@@ -3,6 +3,7 @@ import helmet from 'helmet'
 import cors from 'cors'
 
 // Import API routes
+import dashboardRoutes from './routes/dashboardRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import ticketRoutes from './routes/ticketRoutes.js'
@@ -47,6 +48,8 @@ app.use('/api/users', userRoutes)
 
 // Ticket routes
 app.use('/api/tickets', ticketRoutes)
+
+app.use('/api/dashboard', dashboardRoutes)
 
 // Handle unknown routes
 app.use(notFound)
