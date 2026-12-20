@@ -81,6 +81,39 @@ Both GET routes return a `pagination` object with page, limit, total and pages. 
 Use `?page=1&limit=10` to page through them. The maximum limit is 100.
 Closed tickets retain their history but reject new comments with 409.
 
+## Dashboard
+
+Both GET routes require a bearer token. The server uses the authenticated account to select
+the same non-deleted tickets as the ticket list. Users see their own tickets, agents see their
+current assignments, and admins see all non-deleted tickets. Counts include resolved and closed
+tickets unless otherwise specified. Both responses send `Cache-Control: no-store`.
+
+### GET `/dashboard/stats`
+
+The response contains `success` and `stats`. No query parameters are needed.
+
+| Field | Meaning |
+| --- | --- |
+| `total` | Number of tickets visible now |
+| `byStatus` | Counts for open, in_progress, resolved and closed |
+| `byPriority` | Counts for low, medium, high and critical |
+| `byCategory` | Counts for each category, including categories with zero tickets |
+| `activeCritical` | Critical tickets that are open or in progress |
+| `createdLast7Days` | Seven objects with date (YYYY-MM-DD) and count, oldest first |
+| `timeZone` | Asia/Kolkata |
+
+The chart covers today and the previous six calendar days in India. It uses the creation
+date of each currently visible ticket, so reassignment can change an agent's chart.
+Days without tickets have a count of zero.
+
+### GET `/dashboard/activity?limit=10`
+
+The response contains `success` and an `activity` array, newest first. The optional limit
+is an integer from 1 to 50, defaulting to 10. Each event includes its timestamp, action,
+previous and new values, ticket ID, number and title, and the actor's ID, name and role.
+The actor is null if that account no longer exists. The feed excludes comment text.
+Users cannot see internal-note events. Filters are applied before the limit.
+
 ## Errors and storage
 
 Errors include `success: false` and a `message`. Validation failures may include an `errors` array.
