@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Search, Inbox } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { priorities, statuses, label } from '../services/ticketOptions'
 import useRequest from '../hooks/useRequest'
 import RequestState from '../components/RequestState'
@@ -56,19 +56,13 @@ export default function Tickets({ api }) {
     {!data ? <RequestState error={error} retry={retry} /> : <>
       {!data.tickets.length && <div className="empty"><Inbox /><p>{params.size ? 'No matching tickets. Try resetting your filters.' : 'No tickets yet.'}</p></div>}
       {data.tickets.map(ticket => (
-        <details key={ticket._id} className="ticket">
-          <summary>
+        <Link key={ticket._id} className="ticket-link" to={'/tickets/' + ticket._id}
+          state={{ back: params.toString() }}>
             <span><small>{ticket.ticketNumber} &middot; {label(ticket.category)}</small>
               <strong>{ticket.title}</strong></span>
             <span><span className={'dot ' + ticket.priority} />{label(ticket.priority)}</span>
             <span className={'pill ' + ticket.status}>{label(ticket.status)}</span>
-          </summary>
-          <div className="details">
-            <p>{ticket.description}</p>
-            {ticket.resolutionNotes && <p><strong>Resolution notes</strong><br />{ticket.resolutionNotes}</p>}
-            <small>Created {new Date(ticket.createdAt).toLocaleString()}</small>
-          </div>
-        </details>
+        </Link>
       ))}
       {data.pagination.pages > 1 && <footer>
         <button disabled={data.pagination.page === 1} onClick={() => goTo(data.pagination.page - 1)}>Previous</button>

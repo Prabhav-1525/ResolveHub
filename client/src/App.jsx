@@ -5,6 +5,7 @@ import { createClient, messageFor } from './services/api'
 import AuthPage from './pages/AuthPage'
 import Workspace from './components/Workspace'
 import Dashboard from './pages/Dashboard'
+import TicketDetail from './pages/TicketDetail'
 import Tickets from './pages/Tickets'
 import NewTicket from './pages/NewTicket'
 
@@ -65,6 +66,7 @@ export default function App() {
           <Route element={<Workspace user={user} onSignOut={signOut} />}>
             <Route path="/dashboard" element={<Dashboard api={api} />} />
             <Route path="/tickets" element={<Tickets api={api} />} />
+            <Route path="/tickets/:id" element={<TicketDetail api={api} user={user} />} />
             {user.role !== 'agent' && <Route path="/tickets/new" element={<NewTicket api={api} />} />}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>

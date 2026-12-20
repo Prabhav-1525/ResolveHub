@@ -1,0 +1,42 @@
+.ticket-link { border-top: 1px solid var(--line); font-size: 14px; }
+.ticket-nav, .ticket-nav > *, .meta, .switcher, .note-toggle, .private small {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ticket-nav { justify-content: space-between; color: var(--accent); font-weight: 600; margin-bottom: 20px; }
+.ticket-grid {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 31%);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.issue h2 { font-size: 24px; margin: 15px 0 6px; }
+.issue > p { margin-top: 22px; }
+.issue p, .thread p { white-space: pre-wrap; }
+.meta { font-size: 14px; gap: 14px; }
+.meta strong { color: var(--accent); }
+.resolution { padding: 16px; margin-top: 20px; border-radius: 10px; color: #146449; background: #e7faf2; }
+.resolution p, .thread article small { margin-top: 5px; }
+.actions { grid-row: span 2; }
+.actions :is(button, p, select, textarea) { width: 100%; margin-top: 12px; }
+.actions p { font-size: 14px; color: var(--muted); }
+.switcher { border-bottom: 1px solid var(--line); gap: 20px; }
+.switcher button { padding-bottom: 12px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+.switcher [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.thread article { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.thread form { margin-top: 18px; }
+.thread textarea { display: block; margin-bottom: 12px; }
+.note-toggle { margin: 0 0 12px; cursor: pointer; }
+.note-toggle input { width: 17px; height: 17px; accent-color: #925a15; }
+.thread .private { background: #fff6e2; color: #704a10; margin-top: 12px; border-radius: 10px; padding: 14px; }
+.thread .private small { color: #805219; }
+.thread .private button { background: #865412; }
+@media (max-width: 1050px) {
+  .ticket-grid { grid-template-columns: minmax(0, 1fr); }
+  .actions { grid-row: auto; }
+  .switcher, .ticket-nav { font-size: 14px; }
+}

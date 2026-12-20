@@ -36,7 +36,7 @@ function Activity({ events }) {
         <span className="avatar">{(event.actor?.name || 'System')[0].toUpperCase()}</span>
         <div>
           <strong>{event.actor?.name || 'System'}</strong> {actions[event.action]} <Link
-            to={'/tickets?search=' + encodeURIComponent(event.ticket.ticketNumber)}>
+            to={'/tickets/' + event.ticket._id}>
             {event.ticket.ticketNumber}
           </Link>
           <small>{event.ticket.title} &middot; {new Date(event.createdAt).toLocaleString()}</small>

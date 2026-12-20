@@ -8,7 +8,7 @@
   --accent: #5143d7;
   --line: #e3e6f0;
 }
-button, select, summary { cursor: pointer; }
+button, select, .ticket-link { cursor: pointer; }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #9186ff; outline-offset: 3px; }
 h1, h2 { font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
@@ -69,7 +69,7 @@ aside {
 aside .brand { margin-left: 9px; }
 nav { display: grid; gap: 6px; margin-top: 48px; }
 nav a { display: flex; align-items: center; gap: 13px; padding: 13px 16px; border-radius: 10px; font-weight: 600; color: var(--muted); }
-nav a:hover, summary:hover, .priority-row:hover { background: #f7f8fd; }
+nav a:hover, .ticket-link:hover, .priority-row:hover { background: #f7f8fd; }
 nav .active, nav .active:hover, .purple, .avatar { color: var(--accent); background: #eeecff; }
 .profile, .event { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .profile { margin-top: auto; border-top: 1px solid var(--line); padding-top: 22px; }
@@ -115,12 +115,9 @@ header small { margin-bottom: 6px; }
 .filters { display: flex; gap: 12px; margin-bottom: 22px; }
 .filters select { width: auto; }
 .filters button { padding: 6px; }
-.ticket { font-size: 14px; border-top: 1px solid var(--line); }
-summary { display: grid; grid-template-columns: minmax(0, 1fr) 130px 112px; align-items: center; gap: 10px; padding: 18px 4px; overflow-wrap: anywhere; }
-summary small { margin-bottom: 4px; }
+.ticket-link { display: grid; grid-template-columns: minmax(0, 1fr) 130px 112px; align-items: center; gap: 10px; padding: 18px 4px; overflow-wrap: anywhere; }
+.ticket-link small { margin-bottom: 4px; }
 .pill { justify-self: start; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
-.details { padding: 18px; background: #f7f8fd; border-radius: 10px; margin-bottom: 16px; }
-.details p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 12px; }
 .compose { max-width: 800px; }
 .compose :is(input, textarea, select) { display: block; margin-top: 8px; }
 .pair { grid-template-columns: 1fr 1fr; }
@@ -159,6 +156,6 @@ footer { justify-content: end; margin-top: 26px; gap: 20px; font-size: 14px; }
   .filters { gap: 6px; }
   .filters select { flex: 1; padding-inline: 4px; font-size: 13px; }
   .filters > button { font-size: 13px; }
-  summary { grid-template-columns: 1fr 1fr; }
-  summary > span:first-child { grid-column: span 2; }
+  .ticket-link { grid-template-columns: 1fr 1fr; }
+  .ticket-link > span:first-child { grid-column: span 2; }
 }
