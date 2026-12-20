@@ -77,3 +77,80 @@ frontend integration and testing.
 ### Evidence
 
 ![Code0 Architecture Review](screenshots/code0-01-architecture.png)
+
+
+---
+
+## Activity 2 – Backend Development and MongoDB Integration
+
+### Objective
+
+To establish a maintainable Express.js backend, integrate
+MongoDB Atlas and implement centralized error handling
+with an API health monitoring endpoint.
+
+### How I Used Code0
+
+I used Code0 to generate the initial backend architecture
+and implement database connectivity, Express middleware,
+server initialization and error handling.
+
+I provided specific requirements for modular architecture,
+environment configuration and secure error responses.
+
+### Code0 Contribution
+
+Code0 generated the initial implementation of:
+
+- Database connection configuration
+- Express application setup
+- Server initialization
+- Centralized error handling middleware
+
+### Challenges Encountered
+
+During development, Code0 encountered repository indexing
+issues and an OpenRouter daily usage limit.
+
+The initial generated implementation also contained
+incorrect middleware imports, an invalid JSON error check
+and an incorrect environment file path.
+
+### Debugging and Corrections
+
+With additional AI-assisted review, I corrected the
+following issues:
+
+- Replaced incorrect default imports with named imports.
+- Corrected environment variable initialization.
+- Fixed duplicate response handling in the 404 middleware.
+- Implemented Express request parsing error handling.
+- Completed the health monitoring endpoint.
+- Improved database connection error reporting.
+
+### Independent Verification
+
+I started the backend using npm run dev and confirmed
+successful MongoDB connectivity.
+
+I manually checked the health endpoint and an invalid
+API route through the browser.
+
+Additional AI-assisted HTTP tests verified malformed
+JSON handling and request payload limits.
+
+### Final Outcome
+
+The Express backend successfully connects to MongoDB
+Atlas and provides a functional health monitoring API
+with centralized error handling.
+
+### Evidence
+
+![Code0 Backend](screenshots/code0-02-backend.png)
+
+![Backend Startup](screenshots/backend-startup.png)
+
+![Health API](screenshots/api-health.png)
+
+![Error Handling](screenshots/api-error-handling.png)
