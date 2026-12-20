@@ -32,13 +32,8 @@ The disconnected database scenario was verified
 separately using Supertest with an isolated Express
 application instance.
 
-### Known Limitations
-
-- The health endpoint checks Mongoose connection state.
-- Database CRUD operations have not yet been tested.
-- Authentication and authorization are pending.
-- Persistent automated regression tests are pending.
-
+The health endpoint checks the Mongoose connection state. Sections 2 through 4
+cover authentication, data persistence and ticket workflows separately.
 
 ## 2. Authentication and Authorization Testing
 
@@ -95,3 +90,48 @@ integration tests passed successfully.
 ![Middleware Tests](screenshots/auth-middleware-tests.png)
 
 ![Postman Results](screenshots/postman-auth-results.png)
+
+## 3. Backend regression suite
+
+Run `npm.cmd test` from `server` with development dependencies installed.
+The integration tests use temporary MongoDB instances. The first run may need
+to download a MongoDB binary.
+
+The dashboard milestone passed 72 tests across eight files.
+
+| Coverage | Passed |
+| --- | ---: |
+| Authentication middleware and integration | 10 |
+| Ticket validation, models and history | 17 |
+| Ticket API and lifecycle | 21 |
+| Discussion and internal notes | 12 |
+| Dashboard queries and permissions | 12 |
+
+[Dashboard milestone test results](screenshots/dashboard-api-tests.png)
+
+## 4. Postman ticket lifecycle
+
+Run the [ticket collection](postman/ResolveHub_Tickets.postman_collection.json)
+against a temporary local replica set. This lets MongoDB run transactions without
+touching Atlas. The public sample accounts only exist in that temporary database.
+The script generates a new signing secret each time. It does not read `.env`.
+
+1. From `server`, run `node scripts/postmanServer.js` and wait for "Postman ready".
+2. Import the ticket collection into Postman Desktop. Leave the URLs on 127.0.0.1
+   port 5051. The development API on port 5000 is separate.
+3. Run the entire collection locally in order, with no environment and one iteration.
+   Leave variable persistence and response storage off. IDs and tokens are set
+   during the run. Sending individual requests skips that setup.
+4. Expect 42 passing tests. Some requests deliberately expect errors including
+   403 for a forbidden action and 404 for a ticket hidden from the caller.
+5. Stop the fixture with Ctrl+C. If a run stopped early, restart the fixture
+   before trying again so previous tickets cannot affect dashboard totals.
+
+| Requests | Checks |
+| --- | --- |
+| 01-08 | Connectivity, four sign-ins, authentication and the agent directory |
+| 09-19 | Validation, creation, editing, assignment, restricted views, search and dashboard counts |
+| 20-29 | Status rules, public replies and internal-note privacy across three views |
+| 30-42 | Resolution, reopening, closure, soft deletion and dashboard cleanup |
+
+Save only the run summary as evidence. Avoid publishing response bodies or tokens.
