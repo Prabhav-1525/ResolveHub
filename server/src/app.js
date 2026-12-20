@@ -4,6 +4,7 @@ import cors from 'cors'
 
 // Import API routes
 import healthRoutes from './routes/healthRoutes.js'
+import ticketRoutes from './routes/ticketRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 
 // Import error middleware
@@ -40,6 +41,9 @@ app.use('/api/health', healthRoutes)
 
 // Authentication routes
 app.use('/api/auth', authRoutes)
+
+// Ticket routes
+app.use('/api/tickets', ticketRoutes)
 
 // Handle unknown routes
 app.use(notFound)

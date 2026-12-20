@@ -1,4 +1,5 @@
 import { ZodError } from 'zod'
+import { TicketError } from '../utils/TicketError.js'
 import { AuthError } from '../services/authService.js'
 
 // Handle undefined routes
@@ -27,8 +28,8 @@ export function errorHandler(err, req, res, next) {
     })
   }
 
-  // Handle authentication errors
-  if (err instanceof AuthError) {
+  // Handle expected authentication and ticket errors
+  if (err instanceof AuthError || err instanceof TicketError) {
     return res.status(err.statusCode).json({
       success: false,
       message: err.message
