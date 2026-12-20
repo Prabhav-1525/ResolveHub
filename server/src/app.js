@@ -4,6 +4,7 @@ import cors from 'cors'
 
 // Import API routes
 import healthRoutes from './routes/healthRoutes.js'
+import userRoutes from './routes/userRoutes.js'
 import ticketRoutes from './routes/ticketRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 
@@ -41,6 +42,8 @@ app.use('/api/health', healthRoutes)
 
 // Authentication routes
 app.use('/api/auth', authRoutes)
+
+app.use('/api/users', userRoutes)
 
 // Ticket routes
 app.use('/api/tickets', ticketRoutes)

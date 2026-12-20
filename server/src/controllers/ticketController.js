@@ -1,3 +1,4 @@
+import * as workflow from '../services/ticketWorkflowService.js'
 import * as service from '../services/ticketService.js'
 
 function sendTicket(res, ticket, status = 200) {
@@ -30,4 +31,24 @@ export async function updateTicket(req, res) {
 export async function deleteTicket(req, res) {
   await service.deleteTicket(req.user, req.params.id)
   return res.json({ success: true, message: 'Ticket deleted' })
+}
+
+export async function listAgents(req, res) {
+  const agents = await workflow.listAgents(req.user)
+  return res.json({ success: true, agents })
+}
+
+export async function assignTicket(req, res) {
+  const ticket = await workflow.assignTicket(req.user, req.params.id, req.body)
+  return sendTicket(res, ticket)
+}
+
+export async function changePriority(req, res) {
+  const ticket = await workflow.changePriority(req.user, req.params.id, req.body)
+  return sendTicket(res, ticket)
+}
+
+export async function changeStatus(req, res) {
+  const ticket = await workflow.changeStatus(req.user, req.params.id, req.body)
+  return sendTicket(res, ticket)
 }
