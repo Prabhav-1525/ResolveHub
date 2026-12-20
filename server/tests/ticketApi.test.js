@@ -20,9 +20,9 @@ beforeAll(async () => {
   db = await MongoMemoryReplSet.create({ replSet: { count: 1 } })
   await mongoose.connect(db.getUri('ticket_api_tests'))
   await Promise.all([User.init(), Ticket.init(), Counter.init(), ActivityLog.init()])
-  for (const name of ['alice', 'bob', 'agent', 'admin']) {
-    const role = ['alice', 'bob'].includes(name) ? 'user' : name
-    const user = await User.create({ name, role, email: name + '@example.com', passwordHash: 'unused' })
+  for (const name of ['alice', 'bob', 'agent', 'agent2', 'disabled', 'admin']) {
+    const role = ['alice', 'bob'].includes(name) ? 'user' : (name === 'admin' ? 'admin' : 'agent')
+    const user = await User.create({ name, role, isActive: name !== 'disabled', email: name + '@example.com', passwordHash: 'unused' })
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: '5m' })
     actors[name] = { id: user.id, token }
   }
@@ -137,6 +137,136 @@ it('rolls back a ticket if recording its creation fails', async () => {
     const result = await api('alice', 'post').send(details).expect(500)
     expect(result.body.message).toBe('Internal Server Error')
     expect(await Ticket.countDocuments()).toBe(0)
+  } finally {
+    save.mockRestore()
+  }
+})
+
+function patch(name, id, action, data) {
+  return api(name, 'patch', '/' + id + '/' + action).send(data)
+}
+
+function assign(id, agent = 'agent') {
+  return patch('admin', id, 'assign', { assignedTo: actors[agent].id })
+}
+
+function status(name, id, next, resolutionNotes) {
+  return patch(name, id, 'status', { status: next, resolutionNotes })
+}
+
+it('restricts the active-agent directory to admins and returns safe fields', async () => {
+  const directory = '/api/users/agents'
+  await request(app).get(directory).expect(401)
+  await request(app).get(directory).auth(actors.alice.token, { type: 'bearer' }).expect(403)
+  const res = await request(app).get(directory).auth(actors.admin.token, { type: 'bearer' }).expect(200)
+  expect(res.body.agents).toEqual(['agent', 'agent2'].map(name => ({
+    _id: actors[name].id, name, email: name + '@example.com'
+  })))
+})
+
+it('only allows admins to assign and change priority', async () => {
+  const { _id } = await create()
+  for (const name of ['alice', 'agent']) {
+    await patch(name, _id, 'assign', { assignedTo: actors.agent.id }).expect(403)
+    await patch(name, _id, 'priority', { priority: 'critical' }).expect(403)
+  }
+})
+
+it('rejects non-agents, inactive agents and unknown agent IDs', async () => {
+  const { _id } = await create()
+  for (const target of ['alice', 'admin', 'disabled']) await assign(_id, target).expect(400)
+  await patch('admin', _id, 'assign', { assignedTo: new mongoose.Types.ObjectId().toString() }).expect(400)
+  expect((await Ticket.findById(_id)).assignedTo).toBeNull()
+})
+
+it('reassignment transfers access and records both agent IDs', async () => {
+  const { _id } = await create()
+  await assign(_id).expect(200)
+  await assign(_id).expect(200)
+  await status('agent', _id, 'in_progress').expect(200)
+  await assign(_id, 'agent2').expect(200)
+  await api('agent', 'get', '/' + _id).expect(404)
+  await status('agent', _id, 'resolved', 'Old assignment').expect(404)
+  await status('agent2', _id, 'resolved', 'Repaired').expect(200)
+  const logs = await ActivityLog.find({ ticket: _id, action: 'assigned' }).sort({ _id: 1 })
+  expect(logs).toHaveLength(2)
+  expect(logs[1]).toMatchObject({ previousValue: actors.agent.id, newValue: actors.agent2.id })
+})
+
+it('logs priority changes once and rejects invalid values', async () => {
+  const { _id } = await create()
+  await patch('admin', _id, 'priority', { priority: 'urgent' }).expect(400)
+  for (let i = 0; i < 2; i++) {
+    await patch('admin', _id, 'priority', { priority: 'critical' }).expect(200)
+  }
+  const logs = await ActivityLog.find({ action: 'priority_changed' })
+  expect(logs).toHaveLength(1)
+  expect(logs[0]).toMatchObject({ previousValue: 'medium', newValue: 'critical' })
+})
+
+it('prevents skipping stages or starting an unassigned ticket', async () => {
+  const { _id } = await create()
+  await status('admin', _id, 'in_progress').expect(409)
+  await status('admin', _id, 'resolved', 'Premature').expect(409)
+  await status('alice', _id, 'closed').expect(409)
+  await assign(_id).expect(200)
+  await status('alice', _id, 'in_progress').expect(403)
+  await status('agent2', _id, 'in_progress').expect(404)
+})
+
+it('requires resolution notes and prevents owners from resolving tickets', async () => {
+  const { _id } = await create()
+  await assign(_id).expect(200)
+  await status('agent', _id, 'in_progress').expect(200)
+  await status('agent', _id, 'resolved', '   ').expect(400)
+  await status('alice', _id, 'resolved', 'Done').expect(403)
+  expect((await Ticket.findById(_id)).status).toBe('in_progress')
+})
+
+it('lets the owner reopen a resolution, then close the next resolution', async () => {
+  const { _id } = await create()
+  await assign(_id).expect(200)
+  await status('agent', _id, 'in_progress').expect(200)
+  const first = await status('agent', _id, 'resolved', 'Replaced cable').expect(200)
+  expect(first.body.ticket.resolvedAt).toBeTruthy()
+  await status('bob', _id, 'closed').expect(404)
+  await status('agent', _id, 'closed').expect(403)
+  await assign(_id, 'agent2').expect(409)
+  const reopened = await status('alice', _id, 'in_progress').expect(200)
+  expect(reopened.body.ticket.resolvedAt).toBeNull()
+  expect(reopened.body.ticket.assignedTo).toBe(actors.agent.id)
+  await status('agent', _id, 'resolved', 'Replaced router').expect(200)
+  const closed = await status('alice', _id, 'closed').expect(200)
+  expect(closed.body.ticket.closedAt).toBeTruthy()
+  expect(closed.body.ticket.resolutionNotes).toBe('Replaced router')
+  expect(await ActivityLog.countDocuments({ action: 'status_changed' })).toBe(5)
+})
+
+it('allows admin transitions and locks closed tickets', async () => {
+  const { _id } = await create()
+  await assign(_id).expect(200)
+  await status('admin', _id, 'in_progress').expect(200)
+  await status('admin', _id, 'resolved', 'Fixed').expect(200)
+  await status('admin', _id, 'closed').expect(200)
+  await status('admin', _id, 'in_progress').expect(409)
+  await assign(_id).expect(409)
+  await patch('admin', _id, 'priority', { priority: 'low' }).expect(409)
+})
+
+it('rejects changes to deleted tickets', async () => {
+  const { _id } = await create()
+  await api('admin', 'delete', '/' + _id).expect(200)
+  await assign(_id).expect(404)
+  await status('admin', _id, 'in_progress').expect(404)
+  await patch('admin', _id, 'priority', { priority: 'high' }).expect(404)
+})
+
+it('rolls back a priority change if activity logging fails', async () => {
+  const { _id } = await create()
+  const save = vi.spyOn(ActivityLog.prototype, 'save').mockRejectedValueOnce(new Error('private detail'))
+  try {
+    await patch('admin', _id, 'priority', { priority: 'critical' }).expect(500)
+    expect((await Ticket.findById(_id)).priority).toBe('medium')
   } finally {
     save.mockRestore()
   }
