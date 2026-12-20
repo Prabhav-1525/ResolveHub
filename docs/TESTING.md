@@ -124,7 +124,7 @@ The script generates a new signing secret each time. It does not read `.env`.
    during the run. Sending individual requests skips that setup.
 4. Expect 42 passing tests. Some requests deliberately expect errors including
    403 for a forbidden action and 404 for a ticket hidden from the caller.
-5. Stop the fixture with Ctrl+C. If a run stopped early, restart the fixture
+5. Press Enter in the server terminal to stop the fixture. If a run stopped early, restart the fixture
    before trying again so previous tickets cannot affect dashboard totals.
 
 | Requests | Checks |
@@ -135,3 +135,5 @@ The script generates a new signing secret each time. It does not read `.env`.
 | 30-42 | Resolution, reopening, closure, soft deletion and dashboard cleanup |
 
 Save only the run summary as evidence. Avoid publishing response bodies or tokens.
+
+[Ticket lifecycle run summary](screenshots/postman-ticket-results.png)
