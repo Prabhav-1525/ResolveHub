@@ -1,0 +1,44 @@
+.auth { min-height: 100dvh; display: grid; grid-template-columns: 48% 1fr; background: white; }
+.story {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(32px, 4vw, 76px);
+  color: white;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 70% 33%, #7766f2, transparent 60%),
+    linear-gradient(145deg, #33269a, #5140da 68%, #34259d);
+}
+.story::after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(ellipse 72% 47% at 0 107%, transparent 0 21px, #ffffff18 22px, transparent 23px);
+  mask-image: linear-gradient(30deg, #000, transparent 53%);
+}
+.story .brand img { background: white; border: 1px solid #ffffff55; border-radius: 11px; }
+.story-inner { margin: auto; max-width: 470px; padding: 24px 0; }
+.art { width: 100%; height: clamp(190px, 34vh, 355px); margin: 0 auto 34px; object-fit: contain; }
+.story h2 { font-size: clamp(38px, 4vw, 66px); font-weight: 700; letter-spacing: -.052em; line-height: 1.06; }
+.story em { font-style: normal; color: #a2ffde; }
+.story p { font-size: 17px; color: #ecebff; margin-top: 22px; max-width: 390px; line-height: 1.6; }
+.entry { padding: 40px; display: grid; place-items: center; }
+.entry form { width: min(100%, 400px); }
+.entry h1 { font-size: clamp(30px, 3vw, 39px); }
+.entry h1 + p { margin: 10px 0 34px; color: var(--muted); }
+.entry label { margin-top: 21px; margin-bottom: 0; }
+.entry .input-box { margin-top: 8px; height: 51px; }
+.entry .input-box svg { color: #777e94; width: 18px; }
+.entry .input-box button { display: grid; place-items: center; width: 38px; height: 40px; }
+.entry .primary { margin-top: 27px; width: 100%; height: 51px; }
+.alternative { text-align: center; margin-top: 28px; color: var(--muted); font-size: 14px; }
+.alternative a { color: var(--accent); font-weight: 650; }
+.success { color: #176245; background: #e9faf2; border-radius: 10px; padding: 14px; font-size: 14px; }
+@media (max-width: 760px) {
+  .auth { display: block; }
+  .story { padding: 24px; }
+  .story-inner { display: none; }
+  .entry { padding: 48px 24px; }
+}
