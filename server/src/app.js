@@ -2,8 +2,11 @@ import express from 'express'
 import helmet from 'helmet'
 import cors from 'cors'
 
+// Import API routes
 import healthRoutes from './routes/healthRoutes.js'
+import authRoutes from './routes/authRoutes.js'
 
+// Import error middleware
 import {
   notFound,
   errorHandler
@@ -21,9 +24,10 @@ app.use(
   })
 )
 
-// Request body parsing
+// JSON request body parsing
 app.use(express.json({ limit: '1mb' }))
 
+// URL-encoded request body parsing
 app.use(
   express.urlencoded({
     extended: true,
@@ -31,8 +35,11 @@ app.use(
   })
 )
 
-// API routes
+// Health check routes
 app.use('/api/health', healthRoutes)
+
+// Authentication routes
+app.use('/api/auth', authRoutes)
 
 // Handle unknown routes
 app.use(notFound)
