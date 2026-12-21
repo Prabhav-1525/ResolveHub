@@ -5,7 +5,9 @@ A customer can report a problem, follow the conversation and decide whether
 the fix worked. Support staff can record private troubleshooting notes in the
 same ticket without showing them to the customer.
 
-**[Watch or download the demo](https://raw.githubusercontent.com/Prabhav-1525/ResolveHub/main/docs/demo/ResolveHub-Demo.mp4)** · 2:12 · 1080p MP4 · On-screen captions
+**Video walkthrough** · 2:12 · 1080p · On-screen captions
+
+https://github.com/user-attachments/assets/2b6612a9-5592-41db-839d-82b3c657cc55
 
 Follow a Wi-Fi ticket from the first report to closure. See how an administrator assigns it,
 how an agent keeps troubleshooting notes private, and how the customer confirms the fix.
