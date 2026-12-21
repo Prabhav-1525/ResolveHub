@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react'
-import { auth, messageFor } from '../services/api'
+import { auth, hasTokenFormat, messageFor } from '../services/api'
 import Brand from '../components/Brand'
 import './auth.css'
 
@@ -32,6 +32,10 @@ export default function AuthPage({ register = false, onSignIn }) {
         navigate('/login', { replace: true, state: { registeredEmail: email } })
       } else {
         const { data } = await auth.post('/login', { email, password })
+        if (!hasTokenFormat(data?.token) || !data.user) {
+          setError('Sign-in returned an incomplete session. Please try again.')
+          return
+        }
         onSignIn(data)
         navigate('/dashboard', { replace: true })
       }

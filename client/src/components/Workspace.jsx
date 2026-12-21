@@ -4,7 +4,7 @@ import Brand from './Brand'
 
 const roles = { user: 'Customer', agent: 'Support agent', admin: 'Administrator' }
 
-export default function Workspace({ user, onSignOut }) {
+export default function Workspace({ user, onSignOut, canCreate }) {
   const { pathname } = useLocation()
   const title = pathname === '/dashboard' ? 'Overview'
     : pathname === '/tickets/new' ? 'New ticket'
@@ -26,7 +26,7 @@ export default function Workspace({ user, onSignOut }) {
       <main className="content">
         <header>
           <div><small>{roles[user.role]} workspace</small><h1>{title}</h1></div>
-          {user.role !== 'agent' && pathname !== '/tickets/new' &&
+          {canCreate && pathname !== '/tickets/new' &&
             <Link to="/tickets/new" className="primary"><Plus />New ticket</Link>}
         </header>
         <Outlet />

@@ -32,7 +32,13 @@ export default function App() {
   }), [token, signOut])
 
   useEffect(() => {
-    if (!token || user || error) return
+    if (!api) {
+      if (token !== null && sessionStorage.getItem(sessionKey) === token) {
+        sessionStorage.removeItem(sessionKey)
+      }
+      return
+    }
+    if (user || error) return
     const request = new AbortController()
     api.get('/auth/me', { signal: request.signal })
       .then(({ data }) => setUser(data.user))
@@ -48,7 +54,9 @@ export default function App() {
     setUser(session.user)
   }
 
-  if (token && !user) {
+  const canCreate = user?.role === 'user' || user?.role === 'admin'
+
+  if (api && !user) {
     return <main className="centered" role="status">
       {error ? <>
         <p>{error}</p>
@@ -63,11 +71,13 @@ export default function App() {
       <Toaster position="top-center" />
       <Routes>
         {user ? (
-          <Route element={<Workspace user={user} onSignOut={signOut} />}>
+          <Route element={<Workspace user={user} onSignOut={signOut} canCreate={canCreate} />}>
             <Route path="/dashboard" element={<Dashboard api={api} />} />
             <Route path="/tickets" element={<Tickets api={api} />} />
             <Route path="/tickets/:id" element={<TicketDetail api={api} user={user} />} />
-            {user.role !== 'agent' && <Route path="/tickets/new" element={<NewTicket api={api} />} />}
+            <Route path="/tickets/new" element={
+              canCreate ? <NewTicket api={api} /> : <Navigate to="/tickets" replace />
+            } />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         ) : <>
