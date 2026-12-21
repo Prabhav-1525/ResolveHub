@@ -56,6 +56,8 @@ export default function AuthPage({ register = false, onSignIn }) {
         <form onSubmit={submit}>
           <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
           <p>{register ? 'Get started with your support workspace.' : 'Sign in to your ResolveHub workspace.'}</p>
+          {import.meta.env.MODE === 'demo' &&
+            <div className="success">Local demo. Use sample accounts only. Data is temporary.</div>}
           {state?.registeredEmail && !error && <div className="success" role="status">Account created. Sign in to continue.</div>}
           {register && <label>Full name
             <span className="input-box">

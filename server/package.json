@@ -4,10 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "pretest": "node scripts/prepareTestMongo.js",
     "test": "vitest run",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "seed": "node --env-file=.env --env-file=.env.seed scripts/seedUsers.js"
+    "seed": "node --env-file=.env --env-file=.env.seed scripts/seedUsers.js",
+    "demo": "node scripts/postmanServer.js"
   },
   "keywords": [],
   "author": "",
@@ -29,5 +31,10 @@
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "downloadDir": "./node_modules/.cache/mongodb-memory-server"
+    }
   }
 }
