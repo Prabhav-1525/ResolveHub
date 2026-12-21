@@ -93,21 +93,28 @@ integration tests passed successfully.
 
 ## 3. Backend regression suite
 
-Run `npm.cmd test` from `server` with development dependencies installed.
-The integration tests use temporary MongoDB instances. The first run may need
-to download a MongoDB binary.
+From the repository root run `npm.cmd --prefix server test`, or run `npm.cmd test`
+inside `server`. Install development dependencies first. Both commands use the
+same MongoDB executable cache in `server/node_modules/.cache/mongodb-memory-server`.
+Tests start temporary databases and do not require Atlas credentials.
 
-The dashboard milestone passed 72 tests across eight files.
+On the first run, the pretest script prepares the executable before Vitest starts
+its setup timers. If the first download is interrupted, check network access and
+rerun the command. A setup timeout can skip an entire suite. Check both the
+number of passed tests and the number skipped before treating the run as complete.
+
+The current backend suite passed 77 tests across nine files.
 
 | Coverage | Passed |
 | --- | ---: |
 | Authentication middleware and integration | 10 |
 | Ticket validation, models and history | 17 |
 | Ticket API and lifecycle | 21 |
-| Discussion and internal notes | 12 |
+| Discussion, internal notes and latest-page visibility | 14 |
+| Express error responses | 3 |
 | Dashboard queries and permissions | 12 |
 
-[Dashboard milestone test results](screenshots/dashboard-api-tests.png)
+[Earlier dashboard milestone (72 tests)](screenshots/dashboard-api-tests.png)
 
 ## 4. Postman ticket lifecycle
 
@@ -137,3 +144,13 @@ The script generates a new signing secret each time. It does not read `.env`.
 Save only the run summary as evidence. Avoid publishing response bodies or tokens.
 
 [Ticket lifecycle run summary](screenshots/postman-ticket-results.png)
+
+## 5. Browser checks
+
+Use the [local demo](../README.md#local-demo) and separate sessions for each role.
+
+- Check that switching between an internal note and a public reply preserves two independent drafts.
+- Send more than ten public replies. Confirm that the latest reply appears and that Previous and Next work.
+- Check the customer activity and conversation after an agent adds a note. Neither view should show the note.
+- Reopen, resolve again and close the ticket. Check the Closed count and filter by category.
+- Open a filtered ticket and use Back to tickets. Confirm that the filters remain selected.
