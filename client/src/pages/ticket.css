@@ -29,6 +29,7 @@
 .switcher [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .thread article { border-bottom: 1px solid var(--line); padding: 16px 0; }
 .thread form { margin-top: 18px; }
+.thread form > small { margin-bottom: 12px; }
 .thread textarea { display: block; margin-bottom: 12px; }
 .note-toggle { margin: 0 0 12px; cursor: pointer; }
 .note-toggle input { width: 17px; height: 17px; accent-color: #925a15; }

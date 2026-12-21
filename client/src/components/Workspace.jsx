@@ -7,7 +7,8 @@ const roles = { user: 'Customer', agent: 'Support agent', admin: 'Administrator'
 export default function Workspace({ user, onSignOut }) {
   const { pathname } = useLocation()
   const title = pathname === '/dashboard' ? 'Overview'
-    : pathname === '/tickets/new' ? 'New ticket' : 'Tickets'
+    : pathname === '/tickets/new' ? 'New ticket'
+    : pathname === '/tickets' ? 'Tickets' : 'Ticket details'
   return (
     <div className="shell">
       <aside>

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
-import { ArrowUpRight, CircleCheck, CircleDashed, Clock3, Inbox, Zap } from 'lucide-react'
+import { Archive, ArrowUpRight, CircleCheck, CircleDashed, Clock3, Inbox, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { label } from '../services/ticketOptions'
 import useRequest from '../hooks/useRequest'
 import RequestState from '../components/RequestState'
 
@@ -39,6 +40,8 @@ function Activity({ events }) {
             to={'/tickets/' + event.ticket._id}>
             {event.ticket.ticketNumber}
           </Link>
+          {['status_changed', 'priority_changed'].includes(event.action) && event.newValue &&
+            <span> to <strong>{label(event.newValue)}</strong></span>}
           <small>{event.ticket.title} &middot; {new Date(event.createdAt).toLocaleString()}</small>
         </div>
       </div>
@@ -62,6 +65,7 @@ export default function Dashboard({ api }) {
     ['Open', stats.byStatus.open, CircleDashed, 'blue', 'open'],
     ['In progress', stats.byStatus.in_progress, Clock3, 'gold', 'in_progress'],
     ['Resolved', stats.byStatus.resolved, CircleCheck, 'green', 'resolved'],
+    ['Closed', stats.byStatus.closed, Archive, 'closed', 'closed'],
   ]
 
   return <>

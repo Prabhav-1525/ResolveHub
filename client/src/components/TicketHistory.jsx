@@ -20,17 +20,18 @@ function describe(event) {
 }
 
 function HistoryPage({ api, url, activity }) {
-  const [page, setPage] = useState(1)
+  const [requestedPage, setPage] = useState(activity ? 1 : 'latest')
   const load = useCallback(async signal => {
-    const { data } = await api.get(url, { params: { page, limit: 10 }, signal })
+    const { data } = await api.get(url, { params: { page: requestedPage, limit: 10 }, signal })
     return data
-  }, [api, page, url])
+  }, [api, requestedPage, url])
   const { data, error, retry } = useRequest(load)
   if (!data) return <RequestState error={error} retry={retry} />
 
+  const { page, pages } = data.pagination
   const rows = activity ? data.activity : data.comments
   return <>
-    {!rows.length && <p className="empty">No messages yet.</p>}
+    {!rows.length && <p className="empty">{activity ? 'No activity yet.' : 'No messages yet.'}</p>}
     {rows.map(row => (
       <article key={row._id} className={row.isInternal ? 'private' : ''}>
         {row.isInternal && <small><LockKeyhole />Internal note</small>}
@@ -39,10 +40,10 @@ function HistoryPage({ api, url, activity }) {
         <small>{new Date(row.createdAt).toLocaleString()}</small>
       </article>
     ))}
-    {data.pagination.pages > 1 && <footer>
+    {pages > 1 && <footer aria-label="History pages">
       <button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-      {page} / {data.pagination.pages}
-      <button disabled={page >= data.pagination.pages} onClick={() => setPage(page + 1)}>Next</button>
+      {page} / {pages}
+      <button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
     </footer>}
   </>
 }
@@ -50,7 +51,13 @@ function HistoryPage({ api, url, activity }) {
 export default function TicketHistory({ api, path, staff, version, closed, busy, save }) {
   const [activity, setActivity] = useState(false)
   const [internal, setInternal] = useState(false)
-  const [body, setBody] = useState('')
+  // A staff draft must never become public when the checkbox is cleared.
+  const [drafts, setDrafts] = useState({ note: '', reply: '' })
+  const mode = internal ? 'note' : 'reply'
+  const body = drafts[mode]
+  function setBody(text) {
+    setDrafts(current => ({ ...current, [mode]: text }))
+  }
   const url = path + (activity ? '/activity' : '/comments')
 
   async function submit(event) {
@@ -58,8 +65,8 @@ export default function TicketHistory({ api, path, staff, version, closed, busy,
     const sent = await save('comments', { body: body.trim(), isInternal: internal },
       internal ? 'Internal note added' : 'Reply sent')
     if (sent) {
-      setInternal(false)
       setBody('')
+      setInternal(false)
     }
   }
 
@@ -77,6 +84,7 @@ export default function TicketHistory({ api, path, staff, version, closed, busy,
       <textarea aria-label={internal ? 'Internal note' : 'Reply'} maxLength={3000} rows={3} required
         value={body} disabled={busy} onChange={e => setBody(e.target.value)}
         placeholder={internal ? 'Only support staff can read this note.' : 'Write a reply...'} />
+      {staff && !internal && <small>Replies are visible to the customer.</small>}
       <button className="primary" disabled={!body.trim() || busy}>
         <Send />{internal ? 'Add internal note' : 'Send reply'}
       </button>

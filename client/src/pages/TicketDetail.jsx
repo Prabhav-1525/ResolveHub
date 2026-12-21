@@ -30,7 +30,7 @@ function Ticket({ api, user, initial, agents }) {
         setTicket(data.ticket)
       }
       setVersion(n => n + 1)
-      toast.success(message)
+      toast.success(message, { id: 'ticket-update' })
       return true
     } catch (err) {
       setError(messageFor(err))
@@ -83,7 +83,7 @@ export default function TicketDetail({ api, user }) {
       <Link to={state?.back ? '/tickets?' + state.back : '/tickets'}><ArrowLeft />Back to tickets</Link>
       {data && <button onClick={retry}><RefreshCw />Refresh</button>}
     </div>
-    {!valid ? <p role="alert">Invalid ticket number.</p> : data ?
+    {!valid ? <p role="alert">Invalid ticket ID.</p> : data ?
       <Ticket key={id} api={api} user={user} initial={data.ticket} agents={data.agents} /> :
       <RequestState error={error} retry={retry} />}
   </>

@@ -79,6 +79,8 @@ in the comment document. The activity entry records the action only.
 
 Both GET routes return a `pagination` object with page, limit, total and pages. Results are oldest first.
 Use `?page=1&limit=10` to page through them. The maximum limit is 100.
+Use `?page=latest` for the last page visible to the signed-in account. The response
+still gives a numeric page. An empty thread returns page 1 with zero pages.
 Closed tickets retain their history but reject new comments with 409.
 
 ## Dashboard

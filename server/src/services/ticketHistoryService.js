@@ -39,17 +39,20 @@ export async function addComment(actor, id, body) {
 }
 
 async function readPage(actor, id, query, Model, personField) {
-  const { page, limit } = historyQuerySchema.parse(query)
+  const { page: requestedPage, limit } = historyQuerySchema.parse(query)
   return mongoose.connection.transaction(async session => {
     // Verify the parent ticket first. Read rows and totals from the same snapshot.
     const ticket = await getTicket(actor, id, session)
     const visible = Model.forTicket(ticket._id, actor.role)
     const total = await Model.countDocuments(visible.getFilter()).session(session)
+    // Determine the last page from this viewer's visible rows in the same snapshot.
+    const pages = Math.ceil(total / limit)
+    const page = requestedPage === 'latest' ? Math.max(1, pages) : requestedPage
     const rows = await visible.session(session)
       .select('-__v').skip((page - 1) * limit).limit(limit)
       .populate(personField, '_id name role').lean()
 
-    return { rows, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }
+    return { rows, pagination: { page, limit, total, pages } }
   }, { readConcern: { level: 'snapshot' } })
 }
 

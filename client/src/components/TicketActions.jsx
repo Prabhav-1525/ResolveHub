@@ -46,7 +46,8 @@ export default function TicketActions({ ticket, role, agents, save, busy }) {
     {ticket.status === 'in_progress' && (staff ?
       <form onSubmit={resolve}>
         <label>Resolution notes
-          <textarea name="notes" rows={4} maxLength={3000} required placeholder="How did you fix the issue?" />
+          <textarea name="notes" rows={4} maxLength={3000} required placeholder="How did you fix the issue?"
+            onChange={event => event.target.setCustomValidity(event.target.value.trim() ? '' : 'Enter a resolution.')} />
         </label>
         <button className="primary" disabled={busy}>Resolve ticket</button>
       </form> : <p>Support is working on your request.</p>)}

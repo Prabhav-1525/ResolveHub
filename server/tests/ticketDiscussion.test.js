@@ -129,6 +129,29 @@ it('paginates only visible items, oldest first', async () => {
   expect(log.body.pagination).toEqual(res.body.pagination)
 })
 
+it('finds the latest page after removing staff-only entries', async () => {
+  await post('owner', { body: 'Initial question' }).expect(201)
+  await post('agent', { body: 'Public reply' }).expect(201)
+  await post('agent', { body: 'Handoff', isInternal: true }).expect(201)
+  const query = { page: 'latest', limit: 1 }
+  const customer = await comments('owner').query(query).expect(200)
+  expect(customer.body.pagination).toEqual({ page: 2, pages: 2, total: 2, limit: 1 })
+  expect(customer.body.comments[0].body).toBe('Public reply')
+  const events = await activity('owner').query(query).expect(200)
+  expect(events.body.pagination).toEqual(customer.body.pagination)
+  expect(events.body.activity[0].action).toBe('commented')
+  const staff = await comments('agent').query(query).expect(200)
+  expect(staff.body.pagination.page).toBe(3)
+  expect(staff.body.comments[0].body).toBe('Handoff')
+})
+
+it('returns a valid latest page for an empty conversation', async () => {
+  const res = await comments('owner').query({ page: 'latest' }).expect(200)
+  expect(res.body.pagination).toEqual({ page: 1, pages: 0, total: 0, limit: 10 })
+  expect(res.body.comments).toEqual([])
+  await comments('owner').query({ page: 'invalid' }).expect(400)
+})
+
 it('rejects visibility overrides and invalid pagination', async () => {
   await comments('owner').query({ isInternal: true }).expect(400)
   await activity('admin').query({ page: 0 }).expect(400)

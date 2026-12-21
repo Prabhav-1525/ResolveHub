@@ -66,4 +66,7 @@ export const listTicketsSchema = z.strictObject({
   category: z.enum(CATEGORIES).optional()
 })
 
-export const historyQuerySchema = listTicketsSchema.pick({ page: true, limit: true })
+export const historyQuerySchema = z.strictObject({
+  page: z.union([z.literal('latest'), positiveInt(10000)]).default(1),
+  limit: positiveInt(100).default(10)
+})

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Search, Inbox } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { priorities, statuses, label } from '../services/ticketOptions'
+import { categories, priorities, statuses, label } from '../services/ticketOptions'
 import useRequest from '../hooks/useRequest'
 import RequestState from '../components/RequestState'
 
@@ -33,6 +33,10 @@ function Filters({ params, onChange }) {
       <option value="">All priorities</option>
       {priorities.map(p => <option key={p} value={p}>{label(p)}</option>)}
     </select>
+    <select aria-label="Category" value={params.get('category') || ''} onChange={e => update('category', e.target.value)}>
+      <option value="">All categories</option>
+      {categories.map(c => <option key={c} value={c}>{label(c)}</option>)}
+    </select>
     <button onClick={() => { setSearch(''); onChange({}) }}>Reset</button>
   </div>
 }
@@ -55,6 +59,9 @@ export default function Tickets({ api }) {
     <Filters key={params.get('search') || ''} params={params} onChange={setParams} />
     {!data ? <RequestState error={error} retry={retry} /> : <>
       {!data.tickets.length && <div className="empty"><Inbox /><p>{params.size ? 'No matching tickets. Try resetting your filters.' : 'No tickets yet.'}</p></div>}
+      {data.tickets.length > 0 && <small role="status">
+        {data.pagination.total} {data.pagination.total === 1 ? 'ticket' : 'tickets'}
+      </small>}
       {data.tickets.map(ticket => (
         <Link key={ticket._id} className="ticket-link" to={'/tickets/' + ticket._id}
           state={{ back: params.toString() }}>

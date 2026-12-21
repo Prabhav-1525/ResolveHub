@@ -74,7 +74,7 @@ nav .active, nav .active:hover, .purple, .avatar { color: var(--accent); backgro
 .profile, .event { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .profile { margin-top: auto; border-top: 1px solid var(--line); padding-top: 22px; }
 .profile div { min-width: 0; }
-.profile strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile strong { display: block; overflow-wrap: anywhere; }
 .profile button { margin-left: auto; color: var(--muted); padding: 6px; }
 .profile button:hover { color: var(--accent); }
 .avatar, .icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; font-weight: 700; }
@@ -84,8 +84,8 @@ header { margin-bottom: 30px; }
 header small { margin-bottom: 6px; }
 .panel { border-radius: 16px; padding: 24px; background: white; border: 1px solid var(--line); box-shadow: 0 2px 4px #14215804; }
 .metrics, .split, .pair { display: grid; gap: 18px; }
-.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.metrics a { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); padding: 20px; }
+.metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.metrics a { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); padding: 16px; }
 .metrics a:hover { border-color: #a79dff; }
 .metrics a > svg { margin-left: auto; align-self: flex-start; color: #82899f; }
 .metrics strong { display: block; font-size: 28px; color: #192039; line-height: 1.25; margin-top: 3px; }
@@ -122,13 +122,16 @@ header small { margin-bottom: 6px; }
 .compose :is(input, textarea, select) { display: block; margin-top: 8px; }
 .pair { grid-template-columns: 1fr 1fr; }
 footer { justify-content: end; margin-top: 26px; gap: 20px; font-size: 14px; }
-@media (max-width: 1220px) {
+@media (max-width: 1440px) {
   .metrics a > svg { display: none; }
   .metrics a { padding: 15px; gap: 9px; }
 }
-@media (max-width: 1080px) {
+@media (max-width: 1200px) {
   .metrics { grid-template-columns: 1fr 1fr; }
-  .filters { flex-wrap: wrap; }
+  .metrics a:first-child { grid-column: 1 / -1; }
+  .metrics a:first-child > svg { display: block; }
+  .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  .filters form { grid-column: 1 / -1; }
   .split { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 900px) {
@@ -153,9 +156,9 @@ footer { justify-content: end; margin-top: 26px; gap: 20px; font-size: 14px; }
   header { margin-bottom: 22px; }
   header .primary { padding: 11px; font-size: 14px; }
   h1 { font-size: 27px; }
-  .filters { gap: 6px; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .filters select { flex: 1; padding-inline: 4px; font-size: 13px; }
-  .filters > button { font-size: 13px; }
+  .filters > button { font-size: 14px; background: #f2f1ff; border-radius: 9px; }
   .ticket-link { grid-template-columns: 1fr 1fr; }
   .ticket-link > span:first-child { grid-column: span 2; }
 }
