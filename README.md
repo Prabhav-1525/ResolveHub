@@ -134,6 +134,7 @@ Run from the repository root.
 
 ```powershell
 npm.cmd --prefix server test
+npm.cmd --prefix client test
 npm.cmd --prefix client run lint
 npm.cmd --prefix client run build
 ```
@@ -142,26 +143,27 @@ The server test command prepares the MongoDB executable before starting Vitest.
 The first run needs network access if the executable is missing. Later runs reuse
 the cached copy. See [test setup](docs/TESTING.md#3-backend-regression-suite) for troubleshooting.
 
-The backend suite has 77 tests across nine files. The [testing guide](docs/TESTING.md)
+There are 77 backend tests and three client API tests. The [testing guide](docs/TESTING.md)
 also covers the Postman collections for authentication and the ticket lifecycle.
 
 ## Known limitations
 
 - Dashboard and ticket data update on navigation or refresh. There are no live push notifications.
-- The browser stores the access token in session storage. Signing out clears it locally. There is no server-side token revocation.
+- A tab keeps its bearer token in session storage. A script running in the same origin could read it. Signing out clears it locally. There is no server-side revocation. A production deployment should revisit session storage and CSRF protection together.
 - Login rate limits are in memory. Multiple API instances would need shared counters.
 - The ticket counter is allocated before the transaction, so a failed creation may leave a gap.
 - Ticket editing and admin soft deletion are available through the API only. The local demo resets on shutdown.
 
 ## AI-assisted development
 
-I used the Code0 VS Code extension for three tasks across two development sessions.
+I used the Code0 VS Code extension for four development tasks.
 
 | Task | Code0 contribution | Verification and result |
 | --- | --- | --- |
 | Project planning | Reviewed the initial packages and proposed models and access rules | Compared the plan with the dependencies and chose admin-controlled assignment and soft deletion. |
 | Database startup | Drafted the connection and Express startup code | Checked startup, the health response and authentication writes after correcting the database name. |
 | Error handling | Drafted the Express error middleware | Corrected the duplicate 404 handling and JSON parser checks. Regression tests cover 404, 400 and 413 responses. |
+| Session and ticket access review | Flagged token handling, permissions and pagination for review | Added client checks for malformed tokens and explicit creation roles. Confirmed the existing server guards and pagination tests. |
 
 [Code0 activities and evidence](docs/CODE0_USAGE.md) |
 [API reference](docs/API.md) |

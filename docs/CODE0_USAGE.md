@@ -118,5 +118,48 @@ request. These regression tests were added separately from the Code0 draft.
 [Final middleware](../server/src/middleware/errorMiddleware.js)
 
 Code0 reached the OpenRouter free request limit during backend work.
-The three activities above describe work from the planning and backend
-sessions. I also used ChatGPT/Codex for implementation, debugging and testing.
+I also used ChatGPT/Codex for implementation, debugging and testing.
+
+## Activity 4 - Review of sign-in and ticket permissions
+
+I asked Code0 for a read-only review of the React entry point, Axios client,
+authentication middleware and two ticket services. Code0 questioned how the
+application handled missing tokens, role checks, pagination and concurrent edits.
+It also suggested moving the access token to an HttpOnly cookie.
+
+### What the review changed
+
+The original client could construct a header with the value `Bearer null`
+while signed out. Login used a separate Axios client, so this did not prove
+that the header was sent. The private client now requires a token with the
+expected three-part format. The server still checks the signature, expiry
+and account status.
+
+The New ticket button and route now share one permission decision. Only
+customers and admins can open the form. An agent who opens `/tickets/new`
+directly returns to the ticket list.
+
+### How to verify the findings
+
+- [App.jsx](../client/src/App.jsx) memoizes the client and clears the matching
+  session on a protected 401. [Client tests](../client/tests/api.test.js) check
+  missing or malformed tokens, header isolation, and 401 versus 403 and 500.
+- [Ticket routes](../server/src/routes/ticketRoutes.js) and the
+  [workflow service](../server/src/services/ticketWorkflowService.js) both
+  enforce admin-only assignment. The service also checks the assignee before
+  work starts. [API tests](../server/tests/ticketApi.test.js) cover both cases.
+- [Query validation](../server/src/validators/ticketValidator.js) already
+  rejects unknown filters and caps the page size at 100. See the
+  [validation tests](../server/tests/ticketValidation.test.js).
+
+### Decisions and limitations
+
+The signing and verification code both use HS256. The startup check for
+`JWT_SECRET` and the centralized error handler are already in place.
+Ticket numbers remain unique but can have gaps after a failed write.
+`isModified()` detects changes to a document. The edit API does not require
+a version from the caller, so a later edit can still replace an earlier change.
+
+This review kept the existing bearer-token API for the demo. Session storage
+remains accessible to same-origin JavaScript. Switching to cookies would also
+require a design for request forgery protection and sign-out.

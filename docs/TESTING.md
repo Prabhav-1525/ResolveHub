@@ -145,9 +145,20 @@ Save only the run summary as evidence. Avoid publishing response bodies or token
 
 [Ticket lifecycle run summary](screenshots/postman-ticket-results.png)
 
-## 5. Browser checks
+## 5. Client API tests
+
+Run `npm.cmd --prefix client test` from the project root. Node's test runner
+exercises the Axios client without a running server. Three tests cover token
+format, public versus private request headers and expiration handling.
+Only HTTP 401 triggers session expiration. HTTP 403 and 500 remain available
+to the caller for error handling.
+
+## 6. Browser checks
 
 Use the [local demo](../README.md#local-demo) and separate sessions for each role.
+
+- Sign in as the agent. Open `/tickets/new` directly and check that the ticket list opens instead.
+- Sign in as the customer, refresh the dashboard and check that the session survives. Sign out and verify that the dashboard redirects to sign-in.
 
 - Check that switching between an internal note and a public reply preserves two independent drafts.
 - Send more than ten public replies. Confirm that the latest reply appears and that Previous and Next work.
